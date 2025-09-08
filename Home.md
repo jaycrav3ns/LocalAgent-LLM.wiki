@@ -61,13 +61,15 @@ The application allows you to chat with an AI, execute code, manage files, and u
 
 This "tool-using" capability is what makes it a powerful local agent, as it can interact with your system, not just talk. The `CommandsPanel` and `ToolsPanel` are UIs that give you direct access to these tool-using capabilities.
 
+---
+
 **The Core Idea:  Making External Functionality Available to an LLM Agent**
 
 The goal of this setup is to allow a Large Language Model (LLM) agent to use external tools (like running shell scripts, listing files, or performing OCR) as part of its reasoning and problem-solving process.  Think of it like giving the LLM a set of specialized functions it can call.
 
 **Key Components and Their Roles**
 
-4. **`shared/toolTypes.ts` (Tool Manifest):**
+1. **`shared/toolTypes.ts` (Tool Manifest):**
 
    *   **Purpose:** Defines the *structure* of a tool.  It's a blueprint that describes what each tool *does*, what *inputs* it expects, what *outputs* it produces, and how to *execute* it.
    *   **`ToolManifest` Interface:**
@@ -79,7 +81,7 @@ The goal of this setup is to allow a Large Language Model (LLM) agent to use ext
         *   `tags`:  Optional tags for categorizing tools.
         *   `mcpEndpoint`:  MCP for managing tools, but not immediately relevant to the core concept.
 
-5.  **`server/tools/*` (Tool Implementations):**
+2.  **`server/tools/*` (Tool Implementations):**
 
     *   **Purpose:**  These files contain the *actual implementations* of the tools.  Each file defines a `ToolManifest` object that describes a specific tool.
     *   **Examples:**
@@ -91,7 +93,7 @@ The goal of this setup is to allow a Large Language Model (LLM) agent to use ext
         *   The `context` object passed to the `handler` function can contain useful information, such as the `workspaceRoot` (the directory where the LLM agent is allowed to access files).  This is important for security and sandboxing.
         *   Error handling is crucial.  The `handler` function should catch any errors that occur during execution and throw an appropriate exception.
 
-6.  **`server/tools/registry.ts` (Tool Registry):**
+3.  **`server/tools/registry.ts` (Tool Registry):**
 
     *   **Purpose:**  A central list of all the available tools.  It's an array of `ToolManifest` objects.
     *   **How it Works:**
@@ -99,7 +101,7 @@ The goal of this setup is to allow a Large Language Model (LLM) agent to use ext
         *   It creates an array called `toolRegistry` that contains all the imported tools.
     *   **Why it's Important:**  The `orchestrator.ts` and `routes/tools.ts` files use this registry to find and access the tools.
 
-7.  **`server/orchestrator.ts` (Tool Orchestrator):**
+4.  **`server/orchestrator.ts` (Tool Orchestrator):**
 
     *   **Purpose:**  A function that *executes* a tool by name.  It's the bridge between the LLM agent and the actual tool implementations.
     *   **`callToolByName` Function:**
@@ -109,7 +111,7 @@ The goal of this setup is to allow a Large Language Model (LLM) agent to use ext
         *   Returns the result of the `handler` function.
     *   **Why it's Important:**  The LLM agent doesn't directly call the tool implementations.  Instead, it calls the `callToolByName` function, which handles the details of finding and executing the tool.
 
-8.  **`server/routes/tools.ts` (Tool API Endpoint):**
+5.  **`server/routes/tools.ts` (Tool API Endpoint):**
 
     *   **Purpose:**  Provides an HTTP endpoint that the LLM agent can use to *discover* the available tools and their descriptions.
     *   **`/` Route (GET):**
@@ -117,11 +119,13 @@ The goal of this setup is to allow a Large Language Model (LLM) agent to use ext
         *   **Important:** It *does not* return the `handler` functions.  This is because the LLM agent doesn't need to execute the tools directly.  It only needs to know what tools are available and how to use them.
     *   **Why it's Important:**  The LLM agent needs to know what tools are available and how to use them.  This endpoint provides that information in a structured format.
 
-9.  **`server/scripts/*` (Shell Scripts):**
+6.  **`server/scripts/*` (Shell Scripts):**
 
     *   **Purpose:**  Contains shell scripts that can be executed as tools.
     *   **Example:** `tesseract_ocr.sh` is a shell script that runs the Tesseract OCR command.
     *   **How They're Used:**  The `scripts.ts` file automatically registers these scripts as tools.
+
+---
 
 **How It All Works Together (The Big Picture)**
 
